@@ -18,7 +18,7 @@
     "generate-ascii": "tsx scripts/generate-ascii.ts",
     "validate-logos": "tsx scripts/validate-logo-data.ts",
     "assets": "npm run fetch-icons && npm run generate-ascii && npm run validate-logos",
-    "test": "vitest run src",
+    "test": "vitest run src scripts",
     "test:e2e": "playwright test",
     "lint": "eslint ."
   },
@@ -28,7 +28,10 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/share-tech-mono": "^5.3.1",
     "@playwright/test": "^1.65.0",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^22.20.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
@@ -36,6 +39,7 @@
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",
+    "jsdom": "^31.3.0",
     "sharp": "^0.35.5",
     "simple-icons": "^13.0.0",
     "tsx": "^4.19.2",
@@ -43,5 +47,8 @@
     "typescript-eslint": "^8.72.1",
     "vite": "^8.3.4",
     "vitest": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
