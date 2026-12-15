@@ -55,7 +55,7 @@ export const Timer = ({ startedAt, running, countdownFrom, onExpire }: TimerProp
           {Math.ceil(remaining)}s
         </span>
         <span className={styles.countdownBar} aria-hidden="true">
-          <span className={fillClass} style={{ width: `${ratio * 100}%` }} />
+          <span className={fillClass} style={{ transform: `scaleX(${ratio})` }} />
         </span>
       </div>
     )

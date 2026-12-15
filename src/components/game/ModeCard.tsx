@@ -6,10 +6,9 @@ type ModeCardProps = {
   tagline: string
   accent: string
   onSelect: () => void
-  badge?: string
 }
 
-export const ModeCard = ({ title, tagline, accent, onSelect, badge }: ModeCardProps) => {
+export const ModeCard = ({ title, tagline, accent, onSelect }: ModeCardProps) => {
   // Expose the accent as a local custom property so the CSS can drive border,
   // glow, and text color from a single value.
   const accentStyle = { "--accent": `var(${accent})` } as CSSProperties
@@ -22,7 +21,6 @@ export const ModeCard = ({ title, tagline, accent, onSelect, badge }: ModeCardPr
       onClick={onSelect}
       aria-label={`${title}. ${tagline}`}
     >
-      {badge && <span className={styles.badge}>{badge}</span>}
       <h3 className={styles.title}>{title}</h3>
       <p className={styles.tagline}>{tagline}</p>
       <span className={styles.enter}>Initialize &gt;&gt;</span>

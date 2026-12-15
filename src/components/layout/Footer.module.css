@@ -11,15 +11,8 @@
   flex-wrap: wrap;
 }
 
-.footer button {
-  background: none;
-  border: 0;
-  color: var(--neon-cyan);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: inherit;
-  padding: 0;
-}
-.footer button:hover {
-  text-shadow: var(--shadow-cyan);
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
 }

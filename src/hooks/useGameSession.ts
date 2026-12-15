@@ -226,7 +226,8 @@ export const useGameSession = (config: GameConfig) => {
   const next = useCallback(() => dispatch({ type: "next", now: Date.now() }), [])
   const forfeit = useCallback(() => dispatch({ type: "forfeit" }), [])
 
-  // Read at render time; in Time Attack this goes false once the clock runs out.
+  // Only labels the button; handleNext re-checks the Time Attack clock on click.
+  // eslint-disable-next-line react-hooks/purity -- a stale value here is harmless
   const canContinue = hasNextLogo(state, Date.now())
 
   return {

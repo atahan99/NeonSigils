@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo } from "react"
 import { useGameSession } from "../hooks/useGameSession"
 import { useRouter } from "../router"
 import { useSettings } from "../hooks/useSettings"
@@ -60,15 +60,6 @@ const HangmanGame = ({ config }: HangmanGameProps) => {
   const tuning = tuningFor(config.difficulty)
   const maxLives = startLivesFor(config)
 
-  // Score at the start of this sigil, for the "+N pts" in the result modal.
-  // Keyed on roundNumber only: it must not move while the round is scored.
-  const roundBaseScore = useRef(0)
-  const { score, roundNumber } = state
-  useEffect(() => {
-    roundBaseScore.current = score
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on a new round
-  }, [roundNumber])
-
   const look = renderDifficulty(config.difficulty, config.scope)
   const asciiLines = useMemo(() => (logo ? renderAt(logo, look) : []), [logo, look])
 
@@ -92,7 +83,7 @@ const HangmanGame = ({ config }: HangmanGameProps) => {
   const isOver = state.status === "gameover"
   const modalOpen = solved || isOver
   const isLast = isOver || !g.canContinue
-  const pointsDelta = Math.max(0, state.score - roundBaseScore.current)
+  const pointsDelta = Math.max(0, state.score - state.roundStartScore)
 
   const revealPct = solved ? 100 : state.revealPercent
   const maskBackground = [

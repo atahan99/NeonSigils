@@ -4,7 +4,10 @@ import { useEffect, useRef } from "react"
 export const useEffectOnChange = <T>(value: T, effect: (prev: T, next: T) => void): void => {
   const prev = useRef(value)
   const effectRef = useRef(effect)
-  effectRef.current = effect
+
+  useEffect(() => {
+    effectRef.current = effect
+  })
 
   useEffect(() => {
     if (prev.current !== value) {

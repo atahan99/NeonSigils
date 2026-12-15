@@ -34,3 +34,13 @@ export const shuffle = <T>(items: T[], rng: () => number = Math.random): T[] => 
   }
   return arr
 }
+
+/**
+ * Seeded order where each item's rank depends only on the seed and its own id,
+ * so adding an item never reorders the others (a seeded shuffle would).
+ */
+export const rankBySeed = <T extends { id: string }>(items: T[], seed: string): T[] =>
+  items
+    .map((item) => ({ item, rank: createRng(`${seed}:${item.id}`)() }))
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ item }) => item)

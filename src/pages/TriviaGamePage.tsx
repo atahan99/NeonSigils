@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useMemo, useState } from "react"
 import { useRouter } from "../router"
 import { useSettings } from "../hooks/useSettings"
 import { useSound } from "../hooks/useSound"
@@ -43,11 +43,6 @@ const TriviaGame = ({ config }: { config: GameConfig }) => {
   const g = useGameSession(config)
   const { state, currentLogo } = g
 
-  const preAnswerScore = useRef(state.score)
-  useEffect(() => {
-    if (state.status === "playing") preAnswerScore.current = state.score
-  }, [state.status, state.score])
-
   useEffectOnChange(state.status, (_prev, next) => {
     if (next === "won") play("correct")
     else if (next === "gameover") play("gameover")
@@ -62,7 +57,7 @@ const TriviaGame = ({ config }: { config: GameConfig }) => {
   const modalOpen = state.status === "won" || state.status === "lost" || state.status === "gameover"
   const isLast = state.status === "gameover" || !g.canContinue
   const result = state.lastResult ?? "wrong"
-  const pointsDelta = state.score - preAnswerScore.current
+  const pointsDelta = state.score - state.roundStartScore
 
   const tuning = tuningFor(config.difficulty)
   const timeAttack = isTimeAttack(state)

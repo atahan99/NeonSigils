@@ -44,6 +44,12 @@ describe("hangman", () => {
     expect(dead.wrongCount).toBe(1)
   })
 
+  it("remembers the score each sigil started with", () => {
+    const won = solve(createSession(config("hangman"), NOW))
+    expect(won.roundStartScore).toBe(0)
+    expect(run(won, [{ type: "next", now: NOW }]).roundStartScore).toBe(won.score)
+  })
+
   it("correct letters do not shrink the solve bonus", () => {
     const start = createSession(config("hangman"), NOW)
     const fullyRevealed = { ...start, revealPercent: 95 }

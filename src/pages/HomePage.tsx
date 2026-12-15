@@ -2,11 +2,13 @@ import { useRouter } from "../router"
 import { ModeCard } from "../components/game/ModeCard"
 import { NeonButton } from "../components/layout/NeonButton"
 import { HeroSigil } from "../components/game/HeroSigil"
+import { dailyConfig } from "../utils/daily"
 import styles from "./HomePage.module.css"
 
 export const HomePage = () => {
   const { navigate } = useRouter()
 
+  const handleDaily = () => navigate("trivia", { config: dailyConfig("trivia") })
   const handleTrivia = () => navigate("category-select", { mode: "trivia" })
   const handleHangman = () => navigate("category-select", { mode: "hangman" })
 
@@ -15,44 +17,34 @@ export const HomePage = () => {
       <header className={styles.hero}>
         <HeroSigil />
         <div className={styles.heroText}>
-          <h1 className={`glitch ${styles.title} anim-flicker`} data-text="NeonSigils">
-            NeonSigils
-          </h1>
+          <h1 className={styles.title}>NeonSigils</h1>
           <p className={styles.subtitle}>
-            Decode glitched glyphs from security, networking, self-hosting, homelabbing, and
-            general tech.
+            Name 333 tech logos from their ASCII art: security, self-hosting and general tech.
           </p>
-          <p className={styles.tagline}>A cyberpunk ASCII tech-logo guessing game.</p>
+          <div className={styles.daily}>
+            <NeonButton variant="green" size="lg" onClick={handleDaily}>
+              Play today's Daily
+            </NeonButton>
+            <p className={styles.dailyNote}>
+              Ten logos to type, the same for everyone. Resets at midnight UTC.
+            </p>
+          </div>
         </div>
       </header>
 
       <div className={styles.modes}>
         <ModeCard
           title="Trivia Mode"
-          tagline="Type the sigil name. Fast, arcade, addictive."
+          tagline="Read the ASCII art and type the logo's name before the timer runs out."
           accent="--neon-cyan"
-          badge="Protocol 01"
           onSelect={handleTrivia}
         />
         <ModeCard
           title="Hangman Mode"
-          tagline="Decode the corrupted sigil letter by letter."
+          tagline="Guess the name letter by letter. Right letters uncover the art, wrong ones cost a life."
           accent="--neon-magenta"
-          badge="Protocol 02"
           onSelect={handleHangman}
         />
-      </div>
-
-      <div className={styles.secondary}>
-        <NeonButton variant="ghost" onClick={() => navigate("leaderboard")}>
-          Hall of Signals
-        </NeonButton>
-        <NeonButton variant="ghost" onClick={() => navigate("settings")}>
-          System Config
-        </NeonButton>
-        <NeonButton variant="ghost" onClick={() => navigate("about")}>
-          Archive
-        </NeonButton>
       </div>
     </div>
   )

@@ -1,7 +1,7 @@
 import type { GameConfig, GameSessionState, HintState } from "../types/game"
 import { logosForCategoryAndDifficulty } from "../data/logos"
 import { tuningFor, TIME_ATTACK_MS } from "../data/difficultyTuning"
-import { createRng, shuffle } from "./random"
+import { createRng, rankBySeed, shuffle } from "./random"
 
 export const TRIVIA_START_LIVES = 3
 
@@ -28,11 +28,8 @@ export const initialReveal = (config: GameConfig): number =>
  * the reducer stays pure; it also seeds the shuffle when there is no daily seed.
  */
 export const createSession = (config: GameConfig, now: number): GameSessionState => {
-  const rng = createRng(config.seed ?? now)
-  const pool = shuffle(
-    logosForCategoryAndDifficulty(config.category, config.difficulty, config.scope),
-    rng,
-  )
+  const logos = logosForCategoryAndDifficulty(config.category, config.difficulty, config.scope)
+  const pool = config.seed ? rankBySeed(logos, config.seed) : shuffle(logos, createRng(now))
   const first = pool[0] ?? null
   const deadline = hasModifier(config, "timeAttack") ? now + TIME_ATTACK_MS : null
   return {
@@ -42,6 +39,7 @@ export const createSession = (config: GameConfig, now: number): GameSessionState
     currentIndex: 0,
     currentLogo: first,
     score: 0,
+    roundStartScore: 0,
     lives: startLivesFor(config),
     streak: 0,
     longestStreak: 0,
@@ -110,6 +108,7 @@ export const advanceLogo = (state: GameSessionState, now: number): GameSessionSt
     currentIndex: nextIndex,
     currentLogo: nextLogo,
     roundNumber: state.roundNumber + 1,
+    roundStartScore: state.score,
     questionStartedAt: now,
     hint: emptyHint(),
     guessedLetters: [],

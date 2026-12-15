@@ -1,6 +1,6 @@
 .keyboard {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(2.4rem, 1fr));
+  grid-template-columns: repeat(13, 1fr);
   gap: var(--space-2);
   width: 100%;
 }
@@ -11,7 +11,7 @@
   padding: var(--space-3) 0;
   color: var(--neon-cyan);
   background: rgba(0, 245, 255, 0.05);
-  border: 1px solid var(--panel-border);
+  border: 1px solid var(--panel-border-strong);
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: box-shadow 0.15s ease, background 0.15s ease, transform 0.08s ease,
@@ -41,9 +41,28 @@
 }
 
 .wrong {
+  text-decoration: line-through 2px;
   color: var(--danger-red);
-  border-color: rgba(255, 59, 92, 0.6);
+  border-color: rgba(255, 59, 92, 0.75);
   background: rgba(255, 59, 92, 0.12);
   box-shadow: 0 0 8px rgba(255, 59, 92, 0.35);
   opacity: 1;
+}
+
+/* Phones: rows of 7, 7, 7 and a centred 5. Keys span two half-columns so the
+   last row (from V, the 22nd key) can start one key-width in. */
+@media (max-width: 640px) {
+  .keyboard {
+    grid-template-columns: repeat(14, 1fr);
+    gap: 6px;
+  }
+
+  .key {
+    grid-column: span 2;
+    min-height: 44px;
+  }
+
+  .key:nth-child(22) {
+    grid-column: 3 / span 2;
+  }
 }

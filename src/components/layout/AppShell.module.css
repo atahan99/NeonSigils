@@ -17,6 +17,24 @@
 .main {
   flex: 1;
 }
+/* Focused by script on route changes; a ring around the whole page is noise. */
+.main:focus-visible {
+  outline: none;
+}
+
+.skip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 70;
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-main);
+  border: 1px solid var(--neon-cyan);
+  border-radius: var(--radius-sm);
+}
+.skip:not(:focus) {
+  transform: translateY(-200%);
+}
 
 @media (max-width: 640px) {
   .inner {
