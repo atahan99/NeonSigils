@@ -70,25 +70,18 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState<Settings>(loadSettings)
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
-    setSettings((prev) => {
-      const next = { ...prev, ...patch }
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-      } catch {
-        /* storage unavailable; keep in-memory */
-      }
-      return next
-    })
+    setSettings((prev) => ({ ...prev, ...patch }))
   }, [])
 
-  const resetSettings = useCallback(() => {
-    setSettings(DEFAULT_SETTINGS)
+  const resetSettings = useCallback(() => setSettings(DEFAULT_SETTINGS), [])
+
+  useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SETTINGS))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
     } catch {
-      /* ignore */
+      /* storage unavailable; keep in-memory */
     }
-  }, [])
+  }, [settings])
 
   // Reflect motion/scanline settings onto the document root.
   useEffect(() => {

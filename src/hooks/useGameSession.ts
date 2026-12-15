@@ -6,6 +6,7 @@ import {
   scoreHangmanSolve,
   scoreTriviaAnswer,
   extraMultiplier,
+  HINT_REVEAL_BUMP,
   HANGMAN_CORRECT_LETTER,
   HANGMAN_WRONG_PENALTY,
 } from "../utils/scoring"
@@ -19,7 +20,6 @@ import {
 
 // Reveal never decays below this (keeps the puzzle from going fully dark).
 const DECAY_FLOOR = 15
-const HINT_REVEAL_BUMP = 20
 
 // Time-dependent actions carry `now` so the reducer stays pure (StrictMode
 // replays reducers, and tests can pin the clock).
@@ -126,7 +126,7 @@ export const reducer = (state: GameSessionState, action: Action): GameSessionSta
         const bonus = scoreHangmanSolve({
           livesRemaining: state.lives,
           elapsedSeconds: elapsedSeconds(state, action.now),
-          revealPercent: state.revealPercent,
+          hintRevealPercent: state.hint.usedKinds.includes("reveal") ? HINT_REVEAL_BUMP : 0,
           difficulty: state.config.difficulty,
           hint: state.hint,
           extraMultiplier: extra,
@@ -164,10 +164,10 @@ export const reducer = (state: GameSessionState, action: Action): GameSessionSta
       const usedKinds = state.hint.usedKinds.includes(action.kind)
         ? state.hint.usedKinds
         : [...state.hint.usedKinds, action.kind]
-      const isReveal = action.kind === "reveal"
+      const firstReveal = action.kind === "reveal" && !state.hint.usedKinds.includes("reveal")
       return {
         ...state,
-        revealPercent: isReveal ? clampReveal(state.revealPercent + HINT_REVEAL_BUMP) : state.revealPercent,
+        revealPercent: firstReveal ? clampReveal(state.revealPercent + HINT_REVEAL_BUMP) : state.revealPercent,
         // Any hint/boost breaks the "clean run" bonus (category hint is free of penalty
         // but still counts as assistance).
         cleanRun: false,

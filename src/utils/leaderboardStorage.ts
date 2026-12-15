@@ -26,6 +26,7 @@ const isEntry = (e: unknown): e is LeaderboardEntry => {
     CATEGORY_IDS.has(r.category as string) &&
     DIFFICULTIES.has(r.difficulty as string) &&
     [r.score, r.correctCount, r.wrongCount, r.accuracy, r.longestStreak, r.durationSeconds].every(isCount) &&
+    (r.accuracy as number) <= 1 &&
     (r.grade === undefined || typeof r.grade === "string") &&
     (r.modifiers === undefined || Array.isArray(r.modifiers)) &&
     (r.scope === undefined || SCOPES.has(r.scope as string))
@@ -55,27 +56,27 @@ export const loadLeaderboard = (): LeaderboardEntry[] => {
   }
 }
 
-const persist = (entries: LeaderboardEntry[]): void => {
+/** False when storage is unavailable (quota full, private mode). */
+const persist = (entries: LeaderboardEntry[]): boolean => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(entries))
+    return true
   } catch {
-    /* storage unavailable; entry is lost but the run summary still shows */
+    return false
   }
 }
 
 const createId = (): string =>
   `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
-export const addLeaderboardEntry = (
-  entry: Omit<LeaderboardEntry, "id" | "createdAt">,
-): LeaderboardEntry => {
+/** Returns whether the entry was actually stored. */
+export const addLeaderboardEntry = (entry: Omit<LeaderboardEntry, "id" | "createdAt">): boolean => {
   const full: LeaderboardEntry = {
     ...entry,
     id: createId(),
     createdAt: new Date().toISOString(),
   }
-  persist(sortByScore([...loadLeaderboard(), full]).slice(0, MAX_ENTRIES))
-  return full
+  return persist(sortByScore([...loadLeaderboard(), full]).slice(0, MAX_ENTRIES))
 }
 
 export const clearLeaderboard = (): void => {

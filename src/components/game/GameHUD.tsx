@@ -36,6 +36,7 @@ export const GameHUD = ({
     </div>
     <div className={styles.group}>
       <Timer
+        key={timerStartedAt ?? state.questionStartedAt}
         startedAt={timerStartedAt ?? state.questionStartedAt}
         running={state.status === "playing"}
         countdownFrom={countdownSeconds}

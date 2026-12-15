@@ -35,7 +35,7 @@ export const glitchLines = (
 ): string[] => {
   const rng = createRng(seed)
   const padded = padLines(lines)
-  return padded.map((line, row) => {
+  return padded.map((line) => {
     let chars = line.split("")
     // Occasionally shift the whole row by 1 to simulate signal tearing.
     if (rng() < 0.25) {
@@ -53,7 +53,6 @@ export const glitchLines = (
         return ch
       })
       .join("")
-    void row
   })
 }
 

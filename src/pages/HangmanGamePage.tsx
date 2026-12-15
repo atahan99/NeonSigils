@@ -20,17 +20,19 @@ import { WrongLetters } from "../components/hangman/WrongLetters"
 import { LetterKeyboard } from "../components/hangman/LetterKeyboard"
 import { HangmanFigure } from "../components/hangman/HangmanFigure"
 import {
+  hasNextLogo,
   isTimeAttack,
   startLivesFor,
   timeAttackDurationSeconds,
   totalRounds,
 } from "../utils/gameSession"
-import { resolveHintText } from "../utils/hints"
+import { penaltyNote, resolveHintText } from "../utils/hints"
 import { renderAt, renderDifficulty } from "../utils/asciiTransform"
 import { buildGameSummary } from "../utils/runSummary"
 import { tuningFor, DECAY_TICK_MS } from "../data/difficultyTuning"
 import { getPlayCategoryName } from "../data/categories"
 import styles from "./HangmanGamePage.module.css"
+import hintStyles from "../components/game/HintPanel.module.css"
 
 type HangmanGameProps = {
   config: GameConfig
@@ -85,6 +87,8 @@ const HangmanGame = ({ config }: HangmanGameProps) => {
   if (!logo) return null
 
   const solved = state.status === "won"
+  // From the reducer, so a run that ends while the modal is open keeps its verdict.
+  const solvedLast = state.lastResult === "correct"
   const isOver = state.status === "gameover"
   const modalOpen = solved || isOver
   const isLast = isOver || !g.canContinue
@@ -119,7 +123,8 @@ const HangmanGame = ({ config }: HangmanGameProps) => {
     navigate("game-over", { summary: buildGameSummary(state, "hangman") }, { replace: true })
 
   const handleNext = () => {
-    if (isLast) {
+    // The Time Attack clock may have run out while the result was open.
+    if (isLast || !hasNextLogo(state, Date.now())) {
       finishRun()
       return
     }
@@ -141,6 +146,7 @@ const HangmanGame = ({ config }: HangmanGameProps) => {
               totalRounds={totalRounds(state)}
             />
             <Timer
+              key={timeAttack ? state.startedAt : state.questionStartedAt}
               startedAt={timeAttack ? state.startedAt : state.questionStartedAt}
               running={state.status === "playing"}
               countdownFrom={timeAttackSeconds}
@@ -205,15 +211,19 @@ const HangmanGame = ({ config }: HangmanGameProps) => {
                 variant="magenta"
                 onClick={handleBoostReveal}
                 disabled={revealUsed || state.status !== "playing"}
+                aria-label={`Boost Reveal (${penaltyNote("reveal")})`}
               >
-                Boost Reveal
+                <span className={hintStyles.btnLabel}>Boost Reveal</span>
+                <span className={hintStyles.penalty}>{penaltyNote("reveal")}</span>
               </NeonButton>
               <NeonButton
                 variant="primary"
                 onClick={handleDecryptHint}
                 disabled={noMoreIntel || state.status !== "playing"}
+                aria-label={`Decrypt Hint (${penaltyNote("text")})`}
               >
-                Decrypt Hint
+                <span className={hintStyles.btnLabel}>Decrypt Hint</span>
+                <span className={hintStyles.penalty}>{penaltyNote("text")}</span>
               </NeonButton>
               <QuitButton onQuit={g.forfeit} />
             </div>
@@ -223,9 +233,9 @@ const HangmanGame = ({ config }: HangmanGameProps) => {
 
       <ResultModal
         open={modalOpen}
-        result={solved ? "correct" : "wrong"}
+        result={solvedLast ? "correct" : "wrong"}
         answerName={logo.name}
-        points={solved ? pointsDelta : undefined}
+        points={solvedLast ? pointsDelta : undefined}
         isLast={isLast}
         onNext={handleNext}
       />

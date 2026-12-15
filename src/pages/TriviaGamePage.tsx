@@ -8,6 +8,7 @@ import { useEffectOnChange } from "../hooks/useEffectOnChange"
 import type { GameConfig } from "../types/game"
 import type { Difficulty } from "../types/logo"
 import {
+  hasNextLogo,
   isTimeAttack,
   startLivesFor,
   timeAttackDurationSeconds,
@@ -81,13 +82,13 @@ const TriviaGame = ({ config }: { config: GameConfig }) => {
     navigate("game-over", { summary: buildGameSummary(state, "trivia") }, { replace: true })
 
   const handleNext = () => {
-    if (isLast) {
+    // The Time Attack clock may have run out while the result was open.
+    if (isLast || !hasNextLogo(state, Date.now())) {
       finishRun()
       return
     }
     g.next()
   }
-
 
   const timeAttackSeconds = timeAttackDurationSeconds(state)
   const hudCountdown = timeAttack ? timeAttackSeconds : countdownSeconds
@@ -114,11 +115,9 @@ const TriviaGame = ({ config }: { config: GameConfig }) => {
           onTimeout={hudOnTimeout}
         />
 
-        {config.difficulty === "easy" && (
-          <div className="sr-only" aria-live="polite">
-            Score {state.score}
-          </div>
-        )}
+        <div className="sr-only" aria-live="polite">
+          Score {state.score}
+        </div>
 
         {retrying && (
           <p className={`text-danger ${styles.retry}`} role="status" aria-live="assertive">
@@ -140,6 +139,7 @@ const TriviaGame = ({ config }: { config: GameConfig }) => {
             </div>
 
             <AnswerInput
+              key={`answer-${currentLogo.id}`}
               onSubmit={handleSubmit}
               disabled={!isPlaying}
               autocompleteEnabled={settings.autocomplete}
@@ -147,6 +147,7 @@ const TriviaGame = ({ config }: { config: GameConfig }) => {
             />
 
             <HintPanel
+              key={`hints-${currentLogo.id}`}
               logo={currentLogo}
               pool={state.pool}
               usedKinds={state.hint.usedKinds}

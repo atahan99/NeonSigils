@@ -18,6 +18,7 @@ export const GameOverPage = () => {
 
   const [playerName, setPlayerName] = useState(settings.playerName)
   const [copied, setCopied] = useState(false)
+  const [saveFailed, setSaveFailed] = useState(false)
   // Shown for manual copying when the clipboard API is blocked.
   const [shareFallback, setShareFallback] = useState("")
 
@@ -25,11 +26,17 @@ export const GameOverPage = () => {
     if (!summary) navigate("home", {}, { replace: true })
   }, [summary, navigate])
 
+  useEffect(() => {
+    if (!copied) return
+    const id = window.setTimeout(() => setCopied(false), 2000)
+    return () => window.clearTimeout(id)
+  }, [copied])
+
   if (!summary) return null
 
   const handleSave = () => {
     const name = playerName.trim() || "OPERATOR"
-    addLeaderboardEntry({
+    const stored = addLeaderboardEntry({
       playerName: name,
       score: summary.score,
       mode: summary.mode,
@@ -44,6 +51,10 @@ export const GameOverPage = () => {
       modifiers: summary.modifiers,
       scope: summary.scope,
     })
+    if (!stored) {
+      setSaveFailed(true)
+      return
+    }
     navigate("game-over", { ...params, saved: true }, { replace: true })
   }
 
@@ -63,6 +74,7 @@ export const GameOverPage = () => {
     daily: "Daily",
   }
   const perfectRun = summary.wrongCount === 0 && summary.correctCount > 0
+  const verdict = summary.correctCount > summary.wrongCount ? "TRANSMISSION COMPLETE" : "CONNECTION TERMINATED"
 
   const stats: { label: string; value: string }[] = [
     { label: "Mode", value: summary.mode },
@@ -83,8 +95,8 @@ export const GameOverPage = () => {
 
   return (
     <div className={`${styles.page} anim-fade-in`}>
-      <h1 className={`${styles.verdict} glitch`} data-text="CONNECTION TERMINATED">
-        CONNECTION TERMINATED
+      <h1 className={`${styles.verdict} glitch`} data-text={verdict}>
+        {verdict}
       </h1>
 
       <div className={styles.scoreWrap}>
@@ -128,12 +140,16 @@ export const GameOverPage = () => {
                   value={playerName}
                   maxLength={24}
                   onChange={(e) => setPlayerName(e.target.value)}
-                  aria-label="Player name"
                 />
               </label>
               <NeonButton variant="primary" onClick={handleSave}>
                 Save to Hall of Signals
               </NeonButton>
+              {saveFailed && (
+                <p className="text-danger" role="alert">
+                  Could not save: browser storage is unavailable.
+                </p>
+              )}
             </div>
           )}
         </NeonPanel>
@@ -156,6 +172,9 @@ export const GameOverPage = () => {
             {copied ? "Copied to Clipboard" : "Share Daily Result"}
           </NeonButton>
         )}
+        <span className="sr-only" role="status">
+          {copied ? "Copied to clipboard" : ""}
+        </span>
         <NeonButton
           variant="magenta"
           onClick={() => navigate("category-select", { mode: summary.mode })}

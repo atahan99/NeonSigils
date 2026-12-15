@@ -31,8 +31,8 @@ beforeEach(() => {
 
 describe("leaderboard storage", () => {
   it("round-trips a saved entry", () => {
-    const saved = addLeaderboardEntry(entry)
-    expect(loadLeaderboard()).toEqual([saved])
+    expect(addLeaderboardEntry(entry)).toBe(true)
+    expect(loadLeaderboard()).toEqual([expect.objectContaining(entry)])
   })
 
   it("drops malformed entries instead of crashing", () => {
@@ -67,6 +67,12 @@ describe("leaderboard storage", () => {
       },
     })
     expect(loadLeaderboard()).toEqual([])
-    expect(() => addLeaderboardEntry(entry)).not.toThrow()
+    expect(addLeaderboardEntry(entry)).toBe(false)
+  })
+
+  it("drops entries whose accuracy is not a 0..1 fraction", () => {
+    const good = { ...entry, id: "a", createdAt: new Date().toISOString() }
+    localStorage.setItem(KEY, JSON.stringify([{ ...good, accuracy: 75 }, good]))
+    expect(loadLeaderboard()).toEqual([good])
   })
 })

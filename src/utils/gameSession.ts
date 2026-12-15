@@ -4,7 +4,6 @@ import { tuningFor, TIME_ATTACK_MS } from "../data/difficultyTuning"
 import { createRng, shuffle } from "./random"
 
 export const TRIVIA_START_LIVES = 3
-export const HANGMAN_START_LIVES = 6
 
 const emptyHint = (): HintState => ({
   usedKinds: [],

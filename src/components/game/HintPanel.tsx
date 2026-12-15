@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import type { Difficulty, LogoEntry } from "../../types/logo"
 import type { HintKind } from "../../types/game"
 import { HINT_OPTIONS, resolveHintText, buildChoices, usefulAlias } from "../../utils/hints"
@@ -38,12 +38,6 @@ export const HintPanel = ({
 }: HintPanelProps) => {
   const [revealed, setRevealed] = useState<RevealedHint[]>([])
   const [choices, setChoices] = useState<string[]>([])
-
-  // Reset the local reveal log whenever the question changes.
-  useEffect(() => {
-    setRevealed([])
-    setChoices([])
-  }, [logo.id])
 
   const allowed = ALLOWED_BY_DIFFICULTY[difficulty]
   const options = HINT_OPTIONS.filter(
