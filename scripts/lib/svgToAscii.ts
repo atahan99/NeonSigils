@@ -2,12 +2,13 @@ import sharp from "sharp"
 import { RAMP_FULL, SOURCE_COLS } from "../../src/utils/asciiTransform"
 
 /**
- * Rasterize a monochrome SVG and convert it to ASCII art at the source width
- * (the easy width, full ramp). Harder widths are resampled in the browser.
+ * Rasterize an SVG and convert it to ASCII art at the source width (the easy
+ * width, full ramp). Harder widths are resampled in the browser.
  *
- * The source SVGs are single-color shapes on a transparent background, so the
- * alpha channel is the shape coverage ("ink"). We render onto a white canvas,
- * read grayscale, and invert so dark ink maps to the densest ramp characters.
+ * Sources are mostly single-colour, but some are multi-colour or light-tinted.
+ * We flatten onto white, take luminance, stretch the contrast so the darkest
+ * part of the logo becomes full ink (otherwise pale logos come out as faint
+ * dots), and invert so dark maps to the densest ramp characters.
  */
 export const svgToAsciiLines = async (svg: string | Buffer): Promise<string[]> => {
   const cols = SOURCE_COLS
@@ -29,6 +30,7 @@ export const svgToAsciiLines = async (svg: string | Buffer): Promise<string[]> =
     .resize(cols, rows, { fit: "fill" })
     .flatten({ background: { r: 255, g: 255, b: 255 } }) // composite ink on white
     .grayscale()
+    .normalise() // stretch contrast; leaves most solid black icons unchanged
     .raw()
     .toBuffer({ resolveWithObject: true })
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { ALL_LOGOS, MIN_POOL, logosForCategoryAndDifficulty } from "../data/logos"
-import { isAnswerCorrect } from "./normalizeAnswer"
+import { acceptedTokens, isAnswerCorrect, normalizeAnswer } from "./normalizeAnswer"
 import { maskAlias, redactName, resolveHintText, usefulAlias } from "./hints"
 import { dailyShareText } from "./runSummary"
 import { scopeFactor } from "./scoring"
@@ -14,6 +14,17 @@ describe("alias hint", () => {
   it("never shows an accepted answer in full", () => {
     for (const logo of ALL_LOGOS) {
       expect(isAnswerCorrect(resolveHintText(logo, "alias").replace(/^Also known as: /, ""), logo)).toBe(false)
+      // Text hints: no run of consecutive words may spell the name or an alias.
+      const accepted = acceptedTokens(logo)
+      logo.hints.forEach((_, i) => {
+        const words = resolveHintText(logo, "text", i).split(/\s+/)
+        for (let start = 0; start < words.length; start++) {
+          for (let end = start + 1; end <= Math.min(words.length, start + 4); end++) {
+            const phrase = words.slice(start, end).join(" ")
+            expect(accepted, `${logo.name}: "${phrase}"`).not.toContain(normalizeAnswer(phrase))
+          }
+        }
+      })
     }
   })
 
@@ -24,7 +35,18 @@ describe("alias hint", () => {
 
 describe("text hints", () => {
   it("redact the answer's name", () => {
-    expect(redactName("Configured with a simple Caddyfile.", "Caddy")).toBe("Configured with a simple ▒▒▒▒▒file.")
+    expect(redactName("Configured with a simple Caddyfile.", { name: "Caddy", aliases: [] })).toBe(
+      "Configured with a simple ▒▒▒▒▒file.",
+    )
+  })
+
+  it("redact aliases too, without shredding ordinary words", () => {
+    expect(redactName("Its name means 'Network Mapper'.", { name: "Nmap", aliases: ["network mapper"] })).toBe(
+      "Its name means '▒▒▒▒▒▒▒▒▒▒▒▒▒▒'.",
+    )
+    expect(redactName("Its logo shows 'TS' in tests.", { name: "TypeScript", aliases: ["ts"] })).toBe(
+      "Its logo shows '▒▒' in tests.",
+    )
   })
 })
 

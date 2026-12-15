@@ -112,9 +112,9 @@ export const LeaderboardPage = () => {
     <div className={styles.page}>
       <header className={styles.pageHead}>
         <div>
-          <h1 className={styles.title}>HALL OF SIGNALS</h1>
+          <h1 className={styles.title}>SCORES</h1>
           <p className={styles.subtitle}>
-            Archived runs decoded from the neon grid.
+            Your saved runs, kept in this browser.
           </p>
         </div>
         {!isEmpty && (
@@ -158,10 +158,9 @@ export const LeaderboardPage = () => {
   ▓  ████  ▓
   ▓▓▓▓▓▓▓▓▓▓`}
             </pre>
-            <h2 className={styles.emptyTitle}>NO SIGNALS ARCHIVED YET</h2>
+            <h2 className={styles.emptyTitle}>NO SCORES YET</h2>
             <p className={styles.emptyText}>
-              The grid is silent. Decode some sigils to etch your name into the
-              hall.
+              The grid is silent. Finish a run and save it to see it here.
             </p>
             <NeonButton variant="primary" onClick={() => navigate("home")}>
               Enter the Grid

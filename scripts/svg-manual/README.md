@@ -1,18 +1,21 @@
-# Manual SVG fallbacks
+# Hand-drawn SVGs
 
-The last step of the icon resolver (see `scripts/fetch-icons.ts`) looks here for
-`<slug>.svg` when no other source (theSVG override, Simple Icons, dashboard-icons)
-carries a brand.
+`scripts/fetch-icons.ts` reads `<slug>.svg` from this folder when a logo's
+`sourceCandidates` list reaches a `{ provider: "manual", slug: "<slug>" }`
+entry. Each logo lists its own candidates in order (`theSVG`, `simpleicons`,
+`dashboard-icons`, `selfhst`, `manual`), so a logo only lands here when it has
+no earlier candidate or none of them has the brand.
 
-## How to add one
+## Adding one
 
-1. Create `scripts/svg-manual/<slug>.svg` where `<slug>` matches the last
-   `sourceCandidates` entry with `provider: "manual"` for that logo in
-   `src/data/logoSources.ts`.
-2. Keep it a simple, high-coverage, **monochrome** shape (solid black fills or
-   thick strokes on a transparent background). Bold shapes rasterize into far
-   more legible ASCII than thin outlines.
-3. Prefer a `viewBox="0 0 24 24"` for consistency with the other sources.
-4. Do NOT use a brand's official logo if its license forbids derivatives.
-   These manual files are original ASCII-friendly renderings, not brand assets.
-5. Re-run `npm run assets` to regenerate `src/data/logos.generated.ts`.
+1. Find the logo's entry in its category file under `src/data/logos/`
+   (`security.ts`, `selfhosting.ts` or `general.ts`) and make sure its last
+   `sourceCandidates` entry is `{ provider: "manual", slug: "<slug>" }`.
+2. Save the drawing as `scripts/svg-manual/<slug>.svg`.
+3. Keep it to one colour: solid black fills or thick strokes on a transparent
+   background. Bold shapes turn into much more readable ASCII than thin
+   outlines. A `viewBox="0 0 24 24"` matches most of the other sources.
+4. Draw it yourself. Do not copy a brand's official artwork if its licence
+   forbids derivatives.
+5. Run `npm run assets` to regenerate `src/data/logos.generated.ts`, then
+   check the art with `npm run dev`.

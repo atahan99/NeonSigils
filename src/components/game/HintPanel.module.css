@@ -16,11 +16,10 @@
 }
 
 .penalty {
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: none;
   color: var(--text-muted);
-  opacity: 0.85;
 }
 
 .revealList {

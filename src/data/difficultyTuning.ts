@@ -1,10 +1,9 @@
 import type { Difficulty } from "../types/logo"
 
 /**
- * Single source of truth for how each difficulty shapes the game. Everything
- * challenge-related (timers, autocomplete generosity, Hangman reveal, scoring
- * caps) reads from here so difficulty actually changes the puzzle, not just
- * the ASCII presentation.
+ * How each difficulty shapes the game: timers, autocomplete, Hangman reveal
+ * and scoring caps all read from here. The ASCII width and ramp per difficulty
+ * live in src/utils/asciiTransform.ts.
  */
 export type DifficultyTuning = {
   /** Trivia per-question countdown, in seconds. */

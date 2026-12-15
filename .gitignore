@@ -15,3 +15,7 @@ scripts/.cache/
 # Playwright output
 test-results/
 playwright-report/
+
+# Local tooling state
+.wrangler/
+.claude/

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { createRng, shuffle } from "./random"
+import { createRng, rankBySeed, shuffle } from "./random"
 
 describe("createRng", () => {
   it("repeats the same sequence for the same seed", () => {
@@ -26,5 +26,20 @@ describe("shuffle", () => {
 
   it("is deterministic with a seeded rng", () => {
     expect(shuffle([1, 2, 3, 4, 5], createRng("s"))).toEqual(shuffle([1, 2, 3, 4, 5], createRng("s")))
+  })
+})
+
+describe("rankBySeed", () => {
+  const logos = Array.from({ length: 50 }, (_, i) => ({ id: `logo-${i}` }))
+
+  it("keeps the order of existing items when one is added", () => {
+    const before = rankBySeed(logos, "daily-2026-10-19")
+    const after = rankBySeed([{ id: "new" }, ...logos], "daily-2026-10-19")
+    expect(after).toHaveLength(51)
+    expect(after.filter((l) => l.id !== "new")).toEqual(before)
+  })
+
+  it("gives a different order for another day", () => {
+    expect(rankBySeed(logos, "daily-2026-10-19")).not.toEqual(rankBySeed(logos, "daily-2026-10-20"))
   })
 })

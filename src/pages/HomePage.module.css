@@ -35,13 +35,18 @@
   font-size: 1.05rem;
 }
 
-.tagline {
+.daily {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.dailyNote {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--neon-cyan);
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }
 
 .modes {
@@ -49,13 +54,6 @@
   grid-template-columns: repeat(2, 1fr);
   gap: var(--space-5);
   width: 100%;
-}
-
-.secondary {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
 }
 
 @media (max-width: 720px) {

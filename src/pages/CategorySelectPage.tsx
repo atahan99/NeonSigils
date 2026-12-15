@@ -5,6 +5,7 @@ import { CATEGORIES, MIXED_CATEGORY } from "../data/categories"
 import { logosForCategoryAndDifficulty } from "../data/logos"
 import { CategoryCard } from "../components/game/CategoryCard"
 import { NeonButton } from "../components/layout/NeonButton"
+import { dailyConfig } from "../utils/daily"
 import type { DifficultyScope, GameConfig, GameMode, Modifier, RoundLength } from "../types/game"
 import type { Difficulty, PlayCategoryId } from "../types/logo"
 import styles from "./CategorySelectPage.module.css"
@@ -21,8 +22,6 @@ const SCOPE_OPTIONS: { value: DifficultyScope; label: string; note: string }[] =
   { value: "logos", label: "Logos", note: "Obscure logos, rendered clean. Half the score bonus." },
   { value: "render", label: "Rendering", note: "Any logo, rendered rough. Half the score bonus." },
 ]
-
-const todaySeed = (): string => `daily-${new Date().toISOString().slice(0, 10)}`
 
 const ROUND_LENGTHS: { value: RoundLength; label: string }[] = [
   { value: 10, label: "10" },
@@ -57,19 +56,6 @@ export const CategorySelectPage = () => {
 
   const handleSelectCategory = (category: PlayCategoryId) => {
     const config: GameConfig = { mode, category, difficulty, roundLength, modifiers, scope }
-    navigate(config.mode, { config })
-  }
-
-  // Daily: everyone gets the same fixed run (mixed / medium / 10) for the day.
-  const handleDaily = () => {
-    const config: GameConfig = {
-      mode,
-      category: "mixed",
-      difficulty: "medium",
-      roundLength: 10,
-      modifiers: ["daily"],
-      seed: todaySeed(),
-    }
     navigate(config.mode, { config })
   }
 
@@ -172,11 +158,11 @@ export const CategorySelectPage = () => {
       </div>
 
       <div className={styles.dailyRow}>
-        <NeonButton variant="green" onClick={handleDaily}>
-          Start Daily Challenge
+        <NeonButton variant="green" onClick={() => navigate(mode, { config: dailyConfig(mode) })}>
+          Play today's Daily
         </NeonButton>
         <span className={styles.dailyNote}>
-          Fixed mixed archive, medium difficulty, same sigils for everyone today.
+          Ten mixed sigils at medium difficulty, the same for everyone. Resets at midnight UTC.
         </span>
       </div>
 

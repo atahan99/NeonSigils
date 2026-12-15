@@ -21,7 +21,8 @@ const SIGIL = [
   "                     -+"
 ]
 
-const NOISE = "#%@*+=:./\\|░▒▓"
+// ASCII only: the web font has no block glyphs, and a fallback font could shift columns.
+const NOISE = "#%@*+=:./\\|"
 const DURATION_MS = 1400
 const TICK_MS = 50
 

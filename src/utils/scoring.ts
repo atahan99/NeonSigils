@@ -53,12 +53,14 @@ export const timeBucketPoints = (elapsedSeconds: number): number => {
   return 40
 }
 
-const HINT_PENALTY: Partial<Record<HintKind, number>> = {
+export const HINT_PENALTY: Partial<Record<HintKind, number>> = {
   text: 0.2,
   alias: 0.2,
   firstLetter: 0.3,
   reveal: 0.4,
 }
+
+export const MULTIPLE_CHOICE_CAP = 40
 
 /**
  * Apply hint rules to a base score:
@@ -72,7 +74,7 @@ const applyHintRules = (base: number, hint: HintState): number => {
   for (const kind of hint.usedKinds) penalty += HINT_PENALTY[kind] ?? 0
   penalty = Math.min(penalty, 0.6)
   score = Math.round(score * (1 - penalty))
-  if (usedMc) score = Math.min(score, 40)
+  if (usedMc) score = Math.min(score, MULTIPLE_CHOICE_CAP)
   return Math.max(score, 0)
 }
 
@@ -111,7 +113,10 @@ export const HANGMAN_FAST_THRESHOLD = 30
 export const PERFECT_RUN_BONUS = 150
 export const CLEAN_RUN_BONUS = 100
 
-// How steeply reveal reduces the Hangman solve bonus, per difficulty.
+// Reveal added by the Boost Reveal hint.
+export const HINT_REVEAL_BUMP = 20
+
+// How steeply hint-driven reveal reduces the Hangman solve bonus, per difficulty.
 // A larger divisor = gentler penalty. Hard/Expert punish reveal more.
 const REVEAL_PENALTY_DIVISOR: Record<Difficulty, number> = {
   easy: 200,
@@ -123,7 +128,8 @@ const REVEAL_PENALTY_DIVISOR: Record<Difficulty, number> = {
 export type HangmanScoreInput = {
   livesRemaining: number
   elapsedSeconds: number
-  revealPercent: number
+  // Only reveal bought with hints; letters and idle decay must not move the bonus.
+  hintRevealPercent: number
   difficulty: Difficulty
   hint: HintState
   extraMultiplier?: number
@@ -133,7 +139,7 @@ export type HangmanScoreInput = {
 export const scoreHangmanSolve = ({
   livesRemaining,
   elapsedSeconds,
-  revealPercent,
+  hintRevealPercent,
   difficulty,
   hint,
   extraMultiplier: extra = 1,
@@ -141,11 +147,11 @@ export const scoreHangmanSolve = ({
   let bonus = HANGMAN_SOLVE_BASE + livesRemaining * HANGMAN_LIFE_BONUS
   if (elapsedSeconds < HANGMAN_FAST_THRESHOLD) bonus += HANGMAN_FAST_BONUS
 
-  // More reveal used => lower bonus; the floor depends on difficulty.
+  // More hint reveal used => lower bonus; the floor depends on difficulty.
   const divisor = REVEAL_PENALTY_DIVISOR[difficulty]
   const revealFactor = Math.max(
     0.35,
-    1 - Math.min(Math.max(revealPercent, 0), 100) / divisor,
+    1 - Math.min(Math.max(hintRevealPercent, 0), 100) / divisor,
   )
   bonus = Math.round(bonus * revealFactor)
 
@@ -184,12 +190,11 @@ export const gradeRun = (
   cleanRun: boolean,
   difficulty: Difficulty,
 ): Grade => {
-  const acc = accuracy <= 1 ? accuracy : accuracy / 100
   const tough = difficulty === "hard" || difficulty === "expert"
-  if (acc >= 0.95 && cleanRun) return "S"
-  if (acc >= 0.9 || (acc >= 0.85 && cleanRun && tough)) return "A"
-  if (acc >= 0.75) return "B"
-  if (acc >= 0.5) return "C"
+  if (accuracy >= 0.95 && cleanRun) return "S"
+  if (accuracy >= 0.9 || (accuracy >= 0.85 && cleanRun && tough)) return "A"
+  if (accuracy >= 0.75) return "B"
+  if (accuracy >= 0.5) return "C"
   return "D"
 }
 

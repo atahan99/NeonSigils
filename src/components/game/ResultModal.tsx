@@ -21,21 +21,30 @@ export const ResultModal = ({
   isLast,
   onNext,
 }: ResultModalProps) => {
-  const nextRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
-    if (open) nextRef.current?.focus()
+    const dialog = dialogRef.current
+    if (!open || !dialog) return
+    // Also moves focus to the only button.
+    dialog.showModal()
+    return () => dialog.close()
   }, [open])
 
   if (!open) return null
 
   const granted = result === "correct"
   return (
-    <div
-      className={styles.overlay}
+    <dialog
+      ref={dialogRef}
+      className={styles.dialog}
       role="alertdialog"
-      aria-modal="true"
       aria-label={granted ? "Access granted" : "Signal corrupted"}
+      // Escape advances like the button; just closing would strand the run.
+      onCancel={(event) => {
+        event.preventDefault()
+        onNext()
+      }}
     >
       <NeonPanel glow className={`${styles.modal} anim-pop-in`}>
         <div className={`${styles.verdict} ${granted ? styles.granted : styles.denied}`}>
@@ -49,7 +58,6 @@ export const ResultModal = ({
         )}
         <div className={styles.actions}>
           <NeonButton
-            ref={nextRef}
             variant={granted ? "green" : "primary"}
             onClick={onNext}
           >
@@ -57,6 +65,6 @@ export const ResultModal = ({
           </NeonButton>
         </div>
       </NeonPanel>
-    </div>
+    </dialog>
   )
 }

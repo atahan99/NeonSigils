@@ -1,7 +1,8 @@
-import { lazy, Suspense } from "react"
-import { RouterProvider, useRouter } from "./router"
+import { lazy, Suspense, useEffect } from "react"
+import { RouterProvider, useRouter, type RouteName } from "./router"
 import { SettingsProvider } from "./hooks/useSettings"
 import { AppShell } from "./components/layout/AppShell"
+import { clearReloadGuard, ErrorBoundary } from "./components/layout/ErrorBoundary"
 import { HomePage } from "./pages/HomePage"
 import { GameOverPage } from "./pages/GameOverPage"
 import { LeaderboardPage } from "./pages/LeaderboardPage"
@@ -28,8 +29,10 @@ const ArchiveLoading = () => (
   </p>
 )
 
-const CurrentPage = () => {
-  const { route } = useRouter()
+const Page = ({ route }: { route: RouteName }) => {
+  // Runs only once a lazy page has loaded; Suspense holds effects back until then.
+  useEffect(clearReloadGuard, [])
+
   switch (route) {
     case "home":
       return <HomePage />
@@ -52,13 +55,23 @@ const CurrentPage = () => {
   }
 }
 
+// The key resets a caught error, and drops the old page while the next one loads.
+const CurrentPage = () => {
+  const { route } = useRouter()
+  return (
+    <ErrorBoundary key={route}>
+      <Suspense fallback={<ArchiveLoading />}>
+        <Page route={route} />
+      </Suspense>
+    </ErrorBoundary>
+  )
+}
+
 export const App = () => (
   <SettingsProvider>
     <RouterProvider>
       <AppShell>
-        <Suspense fallback={<ArchiveLoading />}>
-          <CurrentPage />
-        </Suspense>
+        <CurrentPage />
       </AppShell>
     </RouterProvider>
   </SettingsProvider>

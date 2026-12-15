@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { hashFor, parseHash, type RouteName } from "./router"
+import { hashFor, parseHash, TITLES, type RouteName } from "./router"
 
 describe("hash routes", () => {
   it("round-trips every route", () => {
@@ -16,5 +16,11 @@ describe("hash routes", () => {
     expect(parseHash("").route).toBe("home")
     expect(parseHash("#/nope").route).toBe("home")
     expect(parseHash("#/play/chess").route).toBe("home")
+  })
+
+  it("gives every route its own title", () => {
+    const titles = Object.values(TITLES)
+    expect(new Set(titles).size).toBe(titles.length)
+    for (const title of titles) expect(title).toContain("NeonSigils")
   })
 })

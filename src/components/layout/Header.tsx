@@ -1,6 +1,8 @@
-import { useRouter, type RouteName } from "../../router"
+import { hashFor, useRouter, type RouteName } from "../../router"
+import { useSettings } from "../../hooks/useSettings"
+import { useSound } from "../../hooks/useSound"
 import { REPO_URL } from "../../config"
-import { NeonButton } from "./NeonButton"
+import button from "./NeonButton.module.css"
 import styles from "./Header.module.css"
 
 const GithubMark = () => (
@@ -9,49 +11,58 @@ const GithubMark = () => (
   </svg>
 )
 
-// `short` keeps the nav on one row on phones.
-const NAV: { label: string; short: string; route: RouteName }[] = [
-  { label: "Play", short: "Play", route: "home" },
-  { label: "Hall of Signals", short: "Scores", route: "leaderboard" },
-  { label: "System Config", short: "Config", route: "settings" },
-  { label: "Archive", short: "Archive", route: "about" },
+const SoundIcon = ({ on }: { on: boolean }) => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M11 5 6 9H2v6h4l5 4Z" fill="currentColor" />
+    <path d={on ? "M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" : "m16 9 6 6m0-6-6 6"} />
+  </svg>
+)
+
+const NAV: { label: string; route: RouteName }[] = [
+  { label: "Play", route: "home" },
+  { label: "Scores", route: "leaderboard" },
+  { label: "Settings", route: "settings" },
+  { label: "About", route: "about" },
 ]
 
 export const Header = () => {
-  const { navigate, route } = useRouter()
+  const { route } = useRouter()
+  const { settings, updateSettings } = useSettings()
+  const play = useSound()
 
   return (
     <header className={styles.header}>
-      <button
-        type="button"
-        className={styles.brand}
-        onClick={() => navigate("home")}
-        aria-label="NeonSigils home"
-      >
+      <a className={styles.brand} href={hashFor("home")} aria-label="NeonSigils home">
         <img className={styles.mark} src="./favicon.svg" alt="" aria-hidden="true" />
         <span className={styles.wordmark}>
           Neon<b>Sigils</b>
         </span>
-      </button>
+      </a>
 
       <nav className={styles.nav} aria-label="Primary">
         {NAV.map((item) => (
-          <NeonButton
+          <a
             key={item.route}
-            variant="ghost"
-            size="sm"
+            className={`${button.btn} ${button.ghost} ${button.sm} ${styles.link}`}
+            href={hashFor(item.route)}
             aria-current={route === item.route ? "page" : undefined}
-            onClick={() => navigate(item.route)}
-            aria-label={item.label}
+            onClick={() => play("click")}
           >
-            <span className={styles.long}>{item.label}</span>
-            <span className={styles.short} aria-hidden="true">
-              {item.short}
-            </span>
-          </NeonButton>
+            {item.label}
+          </a>
         ))}
+        <button
+          type="button"
+          className={styles.icon}
+          aria-pressed={settings.soundEnabled}
+          aria-label="Sound effects"
+          title="Sound effects"
+          onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
+        >
+          <SoundIcon on={settings.soundEnabled} />
+        </button>
         <a
-          className={styles.github}
+          className={styles.icon}
           href={REPO_URL}
           target="_blank"
           rel="noreferrer"

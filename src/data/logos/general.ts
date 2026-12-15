@@ -27,23 +27,6 @@ export const GENERAL_SOURCES: LogoSource[] = [
     ],
   },
   {
-    id: "gitlab",
-    name: "GitLab",
-    aliases: ["git lab"],
-    category: "general-it-tech",
-    difficulty: "easy",
-    tags: ["git", "ci", "devops"],
-    sourceCandidates: [
-      { provider: "theSVG", slug: "gitlab", variant: "mono" },
-      { provider: "simpleicons", slug: "gitlab" },
-    ],
-    hints: [
-      "A DevOps platform with built-in CI/CD.",
-      "Its logo is an orange fox/tanuki.",
-      "A common self-hosted alternative to GitHub.",
-    ],
-  },
-  {
     id: "react",
     name: "React",
     aliases: ["reactjs", "react.js"],
@@ -417,22 +400,6 @@ export const GENERAL_SOURCES: LogoSource[] = [
       "A document-oriented NoSQL database.",
       "Its logo is a green leaf.",
       "Stores data as BSON documents.",
-    ],
-  },
-  {
-    id: "docker",
-    name: "Docker",
-    aliases: ["docker containers"],
-    category: "general-it-tech",
-    difficulty: "easy",
-    tags: ["containers", "devops", "virtualization"],
-    sourceCandidates: [
-      { provider: "simpleicons", slug: "docker" },
-    ],
-    hints: [
-      "It packages apps into containers.",
-      "Its logo is a whale carrying boxes.",
-      "You write a Dockerfile to build images.",
     ],
   },
   {
@@ -1060,22 +1027,6 @@ export const GENERAL_SOURCES: LogoSource[] = [
     ],
   },
   {
-    id: "jenkins",
-    name: "Jenkins",
-    aliases: ["jenkins ci"],
-    category: "general-it-tech",
-    difficulty: "medium",
-    tags: ["ci", "automation", "devops"],
-    sourceCandidates: [
-      { provider: "simpleicons", slug: "jenkins" },
-    ],
-    hints: [
-      "An open-source automation server for CI/CD.",
-      "Its mascot is a butler with a bow tie.",
-      "Extensible via a huge plugin ecosystem.",
-    ],
-  },
-  {
     id: "github-actions",
     name: "GitHub Actions",
     aliases: ["gh actions", "actions"],
@@ -1121,22 +1072,6 @@ export const GENERAL_SOURCES: LogoSource[] = [
       "A platform for deploying web front ends.",
       "Its logo is a teal infinity-like shape.",
       "Popularized the Jamstack approach.",
-    ],
-  },
-  {
-    id: "cloudflare",
-    name: "Cloudflare",
-    aliases: ["cloud flare"],
-    category: "general-it-tech",
-    difficulty: "medium",
-    tags: ["cdn", "security", "network"],
-    sourceCandidates: [
-      { provider: "simpleicons", slug: "cloudflare" },
-    ],
-    hints: [
-      "A CDN and web security provider.",
-      "Its logo is an orange cloud.",
-      "Protects sites from DDoS attacks.",
     ],
   },
   {
@@ -1249,38 +1184,6 @@ export const GENERAL_SOURCES: LogoSource[] = [
       "A daemonless container engine.",
       "Its mascot is a purple seal.",
       "A rootless drop-in alternative to Docker.",
-    ],
-  },
-  {
-    id: "grafana",
-    name: "Grafana",
-    aliases: ["grafana labs"],
-    category: "general-it-tech",
-    difficulty: "hard",
-    tags: ["monitoring", "dashboards", "observability"],
-    sourceCandidates: [
-      { provider: "simpleicons", slug: "grafana" },
-    ],
-    hints: [
-      "A dashboard tool for metrics visualization.",
-      "Its logo is an orange spiral.",
-      "Often paired with Prometheus.",
-    ],
-  },
-  {
-    id: "prometheus",
-    name: "Prometheus",
-    aliases: ["prometheus monitoring"],
-    category: "general-it-tech",
-    difficulty: "hard",
-    tags: ["monitoring", "metrics", "observability"],
-    sourceCandidates: [
-      { provider: "simpleicons", slug: "prometheus" },
-    ],
-    hints: [
-      "A time-series monitoring and alerting system.",
-      "Its logo is an orange flame/torch.",
-      "You query metrics with PromQL.",
     ],
   },
   {
@@ -2171,6 +2074,39 @@ export const GENERAL_SOURCES: LogoSource[] = [
       "A streaming gear brand owned by Corsair.",
       "Famous for capture cards and Stream Deck.",
       "Essential kit for many Twitch and YouTube creators.",
+    ],
+  },
+  {
+    id: "gitlab",
+    name: "GitLab",
+    aliases: ["git lab"],
+    category: "general-it-tech",
+    difficulty: "easy",
+    tags: ["git", "ci", "devops"],
+    sourceCandidates: [
+      { provider: "theSVG", slug: "gitlab", variant: "mono" },
+      { provider: "simpleicons", slug: "gitlab" },
+    ],
+    hints: [
+      "A DevOps platform with built-in CI/CD.",
+      "Its logo is an orange fox/tanuki.",
+      "A common self-hosted alternative to GitHub.",
+    ],
+  },
+  {
+    id: "jenkins",
+    name: "Jenkins",
+    aliases: ["jenkins ci"],
+    category: "general-it-tech",
+    difficulty: "medium",
+    tags: ["ci", "automation", "devops"],
+    sourceCandidates: [
+      { provider: "simpleicons", slug: "jenkins" },
+    ],
+    hints: [
+      "An open-source automation server for CI/CD.",
+      "Its mascot is a butler with a bow tie.",
+      "Extensible via a huge plugin ecosystem.",
     ],
   },
 ]

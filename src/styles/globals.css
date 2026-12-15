@@ -68,6 +68,7 @@ body {
   font-family: var(--font-mono);
   font-size: 16px;
   line-height: 1.5;
+  font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -94,7 +95,7 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 400; /* the only weight Share Tech Mono has */
   letter-spacing: 0.04em;
   margin: 0 0 var(--space-3);
   line-height: 1.15;
@@ -159,10 +160,6 @@ button {
 }
 
 /* Utility text colors */
-.text-cyan { color: var(--neon-cyan); }
-.text-magenta { color: var(--neon-magenta); }
-.text-green { color: var(--neon-green); }
-.text-purple { color: var(--neon-purple); }
 .text-yellow { color: var(--neon-yellow); }
 .text-danger { color: var(--danger-red); }
 .text-muted { color: var(--text-muted); }

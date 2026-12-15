@@ -2,6 +2,7 @@
   margin: 0;
   font-family: var(--font-mono);
   font-size: clamp(0.62rem, 1.6vw, 0.95rem);
+  font-variant-ligatures: none; /* ".=" and "--" would merge into other glyphs */
   line-height: 1.05;
   background: linear-gradient(135deg, var(--neon-cyan), var(--neon-magenta));
   -webkit-background-clip: text;

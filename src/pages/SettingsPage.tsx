@@ -105,7 +105,7 @@ export const SettingsPage = () => {
   return (
     <div className={styles.page}>
       <header className={styles.pageHead}>
-        <h1 className={styles.title}>SYSTEM CONFIG</h1>
+        <h1 className={styles.title}>SETTINGS</h1>
         <p className={styles.subtitle}>Tune the grid to your operator profile.</p>
       </header>
 
@@ -117,7 +117,7 @@ export const SettingsPage = () => {
                 Player name
               </label>
               <span className={styles.fieldHint}>
-                Etched onto the Hall of Signals.
+                Shown next to your saved scores.
               </span>
             </div>
             <input

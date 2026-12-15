@@ -15,16 +15,11 @@ type TimerProps = {
 /**
  * Counts up from the question start, or (when `countdownFrom` is set) counts
  * down and fires `onExpire` once at zero. Pauses when `running` is false.
+ * Render it with `key={startedAt}` so a new question gets a fresh countdown.
  */
 export const Timer = ({ startedAt, running, countdownFrom, onExpire }: TimerProps) => {
   const [elapsed, setElapsed] = useState(0)
   const firedRef = useRef(false)
-
-  // Reset the "expired" latch whenever a new question begins.
-  useEffect(() => {
-    firedRef.current = false
-    setElapsed(0)
-  }, [startedAt])
 
   useEffect(() => {
     if (!running) return
@@ -60,7 +55,7 @@ export const Timer = ({ startedAt, running, countdownFrom, onExpire }: TimerProp
           {Math.ceil(remaining)}s
         </span>
         <span className={styles.countdownBar} aria-hidden="true">
-          <span className={fillClass} style={{ width: `${ratio * 100}%` }} />
+          <span className={fillClass} style={{ transform: `scaleX(${ratio})` }} />
         </span>
       </div>
     )

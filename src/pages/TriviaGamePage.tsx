@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useMemo, useState } from "react"
 import { useRouter } from "../router"
 import { useSettings } from "../hooks/useSettings"
 import { useSound } from "../hooks/useSound"
@@ -8,6 +8,7 @@ import { useEffectOnChange } from "../hooks/useEffectOnChange"
 import type { GameConfig } from "../types/game"
 import type { Difficulty } from "../types/logo"
 import {
+  hasNextLogo,
   isTimeAttack,
   startLivesFor,
   timeAttackDurationSeconds,
@@ -42,11 +43,6 @@ const TriviaGame = ({ config }: { config: GameConfig }) => {
   const g = useGameSession(config)
   const { state, currentLogo } = g
 
-  const preAnswerScore = useRef(state.score)
-  useEffect(() => {
-    if (state.status === "playing") preAnswerScore.current = state.score
-  }, [state.status, state.score])
-
   useEffectOnChange(state.status, (_prev, next) => {
     if (next === "won") play("correct")
     else if (next === "gameover") play("gameover")
@@ -61,7 +57,7 @@ const TriviaGame = ({ config }: { config: GameConfig }) => {
   const modalOpen = state.status === "won" || state.status === "lost" || state.status === "gameover"
   const isLast = state.status === "gameover" || !g.canContinue
   const result = state.lastResult ?? "wrong"
-  const pointsDelta = state.score - preAnswerScore.current
+  const pointsDelta = state.score - state.roundStartScore
 
   const tuning = tuningFor(config.difficulty)
   const timeAttack = isTimeAttack(state)
@@ -81,13 +77,13 @@ const TriviaGame = ({ config }: { config: GameConfig }) => {
     navigate("game-over", { summary: buildGameSummary(state, "trivia") }, { replace: true })
 
   const handleNext = () => {
-    if (isLast) {
+    // The Time Attack clock may have run out while the result was open.
+    if (isLast || !hasNextLogo(state, Date.now())) {
       finishRun()
       return
     }
     g.next()
   }
-
 
   const timeAttackSeconds = timeAttackDurationSeconds(state)
   const hudCountdown = timeAttack ? timeAttackSeconds : countdownSeconds
@@ -114,11 +110,9 @@ const TriviaGame = ({ config }: { config: GameConfig }) => {
           onTimeout={hudOnTimeout}
         />
 
-        {config.difficulty === "easy" && (
-          <div className="sr-only" aria-live="polite">
-            Score {state.score}
-          </div>
-        )}
+        <div className="sr-only" aria-live="polite">
+          Score {state.score}
+        </div>
 
         {retrying && (
           <p className={`text-danger ${styles.retry}`} role="status" aria-live="assertive">
@@ -140,6 +134,7 @@ const TriviaGame = ({ config }: { config: GameConfig }) => {
             </div>
 
             <AnswerInput
+              key={`answer-${currentLogo.id}`}
               onSubmit={handleSubmit}
               disabled={!isPlaying}
               autocompleteEnabled={settings.autocomplete}
@@ -147,6 +142,7 @@ const TriviaGame = ({ config }: { config: GameConfig }) => {
             />
 
             <HintPanel
+              key={`hints-${currentLogo.id}`}
               logo={currentLogo}
               pool={state.pool}
               usedKinds={state.hint.usedKinds}

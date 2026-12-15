@@ -62,6 +62,8 @@ export type GameSessionState = {
   guessedLetters: string[]
   wrongLetters: string[]
   revealPercent: number
+  /** Score when this sigil began, for the "+N pts" in the result dialog. */
+  roundStartScore: number
   lastResult: "correct" | "wrong" | null
   // True until any hint/boost is used; drives the "clean run" bonus.
   cleanRun: boolean

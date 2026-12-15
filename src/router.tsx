@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react"
@@ -61,6 +62,17 @@ const PATHS: Record<RouteName, string> = {
   about: "/about",
 }
 
+export const TITLES: Record<RouteName, string> = {
+  home: "NeonSigils // Decode the Sigil",
+  "category-select": "Play // NeonSigils",
+  trivia: "Trivia // NeonSigils",
+  hangman: "Hangman // NeonSigils",
+  "game-over": "Results // NeonSigils",
+  leaderboard: "Scores // NeonSigils",
+  settings: "Settings // NeonSigils",
+  about: "About // NeonSigils",
+}
+
 export const hashFor = (route: RouteName, params: RouteParams = {}): string =>
   route === "category-select" && params.mode
     ? `#/play/${params.mode}`
@@ -94,10 +106,30 @@ export const RouterProvider = ({ children }: { children: ReactNode }) => {
   const [location, setLocation] = useState<Location>(readLocation)
 
   useEffect(() => {
-    const onPop = () => setLocation(readLocation())
+    // Entries made by a plain hash link have no state. Stamping them tells a new
+    // visit (scroll to top) from Back/Forward (the browser restores the scroll).
+    const stampEntry = () => window.history.replaceState(readLocation(), "")
+    if (window.history.state === null) stampEntry()
+    const onPop = (event: PopStateEvent) => {
+      if (event.state === null) {
+        stampEntry()
+        window.scrollTo({ top: 0 })
+      }
+      setLocation(readLocation())
+    }
     window.addEventListener("popstate", onPop)
     return () => window.removeEventListener("popstate", onPop)
   }, [])
+
+  const focusedRoute = useRef(location.route)
+  useEffect(() => {
+    document.title = TITLES[location.route]
+    if (focusedRoute.current === location.route) return
+    focusedRoute.current = location.route
+    // Child effects run first, so a field the new page focused itself keeps focus.
+    const main = document.querySelector("main")
+    if (!main?.contains(document.activeElement)) main?.focus({ preventScroll: true })
+  }, [location.route])
 
   const navigate = useCallback(
     (route: RouteName, params: RouteParams = {}, options: NavigateOptions = {}) => {

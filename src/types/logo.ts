@@ -36,9 +36,6 @@ export type LogoSource = {
   tags: string[]
   // Ordered list of where to look for this logo at build time (theSVG -> Simple Icons -> ...).
   sourceCandidates?: SourceCandidate[]
-  thesvgSlug?: string
-  thesvgVariant?: SvgVariant
-  svgPath?: string
   license?: string
   trademarkNote?: string
   hints: string[]
