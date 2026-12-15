@@ -21,12 +21,12 @@ test("a trivia run reaches the results and saves to the leaderboard once", async
 
   await expect(page).toHaveURL(/#\/results$/)
   await expect(page.getByRole("heading", { name: "CONNECTION TERMINATED" })).toBeVisible()
-  await page.getByRole("button", { name: "Save to Hall of Signals" }).click()
-  await expect(page.getByText("SIGNAL ARCHIVED")).toBeVisible()
+  await page.getByRole("button", { name: "Save to Scores" }).click()
+  await expect(page.getByText("SCORE SAVED")).toBeVisible()
 
   // A refresh must not offer to save the same run again.
   await page.reload()
-  await expect(page.getByRole("button", { name: "Save to Hall of Signals" })).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Save to Scores" })).toHaveCount(0)
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("neonsigils.leaderboard.v1") ?? "[]").length)
   expect(saved).toBe(1)
 })

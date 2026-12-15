@@ -1,7 +1,8 @@
 /**
- * fetch-icons.ts — resolve each logo source to a local SVG at build time.
+ * fetch-icons.ts: resolve each logo to a local SVG at build time.
  *
- * Resolver order per logo (from its `sourceCandidates` chain):
+ * Each logo lists its own ordered `sourceCandidates`; the first one that
+ * resolves wins. Where each provider is read from:
  *   theSVG          -> scripts/svg-thesvg/<slug>.svg  (vendored copies from thesvg.org)
  *   simpleicons     -> node_modules/simple-icons/icons/<slug>.svg  (CC0, offline)
  *   dashboard-icons -> homarr-labs/dashboard-icons via jsDelivr, pinned commit
@@ -10,7 +11,7 @@
  *
  * Output: scripts/svg/<id>.svg + scripts/.cache/provenance.json (with sha256).
  * scripts/svg/ is wiped first so a failed fetch can never reuse an old file.
- * The runtime game never touches any of this — it only reads logos.generated.ts.
+ * The game never touches any of this at runtime; it only reads logos.generated.ts.
  */
 import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"

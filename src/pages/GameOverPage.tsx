@@ -122,12 +122,12 @@ export const GameOverPage = () => {
           </div>
         </NeonPanel>
 
-        <NeonPanel title="Hall of Signals" glow>
+        <NeonPanel title="Scores" glow>
           {saved ? (
             <div className={styles.archived}>
-              <p className={styles.archivedText}>SIGNAL ARCHIVED</p>
+              <p className={styles.archivedText}>SCORE SAVED</p>
               <NeonButton variant="green" onClick={() => navigate("leaderboard")}>
-                View Hall of Signals
+                View Scores
               </NeonButton>
             </div>
           ) : (
@@ -143,7 +143,7 @@ export const GameOverPage = () => {
                 />
               </label>
               <NeonButton variant="primary" onClick={handleSave}>
-                Save to Hall of Signals
+                Save to Scores
               </NeonButton>
               {saveFailed && (
                 <p className="text-danger" role="alert">

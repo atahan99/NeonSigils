@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A cyberpunk ASCII tech-logo guessing game.",
+  "description": "A browser game where you name tech logos from ASCII art, built by an SVG-to-ASCII pipeline that runs at build time.",
   "license": "MIT",
   "homepage": "https://neonsigils.cybrsmr.xyz",
   "repository": {

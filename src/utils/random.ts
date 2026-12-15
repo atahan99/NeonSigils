@@ -1,6 +1,6 @@
 /**
- * Deterministic PRNG utilities. A string seed produces a repeatable sequence,
- * so shuffles and build-time generation can be reproducible when desired.
+ * Seeded random numbers. The same string seed always gives the same sequence,
+ * which keeps the Daily order and the glitched ASCII frames identical for everyone.
  */
 
 // FNV-1a hash -> 32-bit seed from a string.
