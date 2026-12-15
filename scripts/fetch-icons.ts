@@ -2,15 +2,18 @@
  * fetch-icons.ts — resolve each logo source to a local SVG at build time.
  *
  * Resolver order per logo (from its `sourceCandidates` chain):
- *   1. theSVG          -> scripts/svg-thesvg/<slug>.svg  (pre-fetched via theSVG MCP)
- *   2. simpleicons     -> node_modules/simple-icons/icons/<slug>.svg  (CC0, offline)
- *   3. dashboard-icons -> homarr-labs dashboard-icons CDN (network, build-time only)
- *   4. manual          -> scripts/svg-manual/<slug>.svg
+ *   theSVG          -> scripts/svg-thesvg/<slug>.svg  (vendored copies from thesvg.org)
+ *   simpleicons     -> node_modules/simple-icons/icons/<slug>.svg  (CC0, offline)
+ *   dashboard-icons -> homarr-labs/dashboard-icons via jsDelivr, pinned commit
+ *   selfhst         -> selfhst/icons via jsDelivr, pinned commit
+ *   manual          -> scripts/svg-manual/<slug>.svg
  *
- * Output: scripts/svg/<id>.svg + scripts/.cache/provenance.json
+ * Output: scripts/svg/<id>.svg + scripts/.cache/provenance.json (with sha256).
+ * scripts/svg/ is wiped first so a failed fetch can never reuse an old file.
  * The runtime game never touches any of this — it only reads logos.generated.ts.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { LOGO_SOURCES } from "../src/data/logoSources"
@@ -23,11 +26,15 @@ const THESVG_DIR = join(HERE, "svg-thesvg")
 const MANUAL_DIR = join(HERE, "svg-manual")
 const CACHE_DIR = join(HERE, ".cache")
 
+// Pinned upstream commits; bump deliberately and review the regenerated art.
+const DASHBOARD_ICONS_SHA = "d84d00eef4b14084963d5996397b76f9fe22f0c7"
+const SELFHST_ICONS_SHA = "87a5dfd901a341e271eb453ffebce6c5a88c308e"
+
 const LICENSE_BY_PROVIDER: Record<IconProvider, string> = {
   theSVG: "Sourced via theSVG (thesvg.org)",
   simpleicons: "CC0-1.0 (Simple Icons)",
-  "dashboard-icons": "MIT (homarr-labs/dashboard-icons)",
-  selfhst: "Sourced via selfh.st/icons",
+  "dashboard-icons": "Apache-2.0 (homarr-labs/dashboard-icons)",
+  selfhst: "CC-BY-4.0 (selfh.st/icons)",
   manual: "Original ASCII-friendly rendering (NeonSigils)",
 }
 
@@ -38,6 +45,7 @@ export type Provenance = {
   variant?: string
   license: string
   trademarkNote?: string
+  sha256: string
 }
 
 const readIfExists = (path: string): string | null =>
@@ -46,22 +54,24 @@ const readIfExists = (path: string): string | null =>
 const simpleIconsPath = (slug: string): string =>
   join(ROOT, "node_modules", "simple-icons", "icons", `${slug}.svg`)
 
+// Only a 404 falls through to the next candidate; any other failure aborts the
+// run so a flaky network can never silently switch a logo to another source.
 const fetchCdnSvg = async (url: string): Promise<string | null> => {
-  try {
-    const res = await fetch(url)
-    if (!res.ok) return null
-    const text = await res.text()
-    return text.includes("<svg") ? text : null
-  } catch {
-    return null
-  }
+  const res = await fetch(url)
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`)
+  const text = await res.text()
+  // Reject HTML error pages and truncated bodies.
+  if (!text.includes("<svg") || !text.trimEnd().endsWith("</svg>"))
+    throw new Error(`${url}: not a complete SVG`)
+  return text
 }
 
 const fetchDashboardIcon = (slug: string): Promise<string | null> =>
-  fetchCdnSvg(`https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/${slug}.svg`)
+  fetchCdnSvg(`https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@${DASHBOARD_ICONS_SHA}/svg/${slug}.svg`)
 
 const fetchSelfhstIcon = (slug: string): Promise<string | null> =>
-  fetchCdnSvg(`https://cdn.jsdelivr.net/gh/selfhst/icons/svg/${slug}.svg`)
+  fetchCdnSvg(`https://cdn.jsdelivr.net/gh/selfhst/icons@${SELFHST_ICONS_SHA}/svg/${slug}.svg`)
 
 /** Try each candidate in order; return the first that resolves. */
 const resolveSource = async (
@@ -86,6 +96,7 @@ const resolveSource = async (
           variant: c.variant,
           license: source.license ?? LICENSE_BY_PROVIDER[c.provider],
           trademarkNote: source.trademarkNote,
+          sha256: createHash("sha256").update(svg).digest("hex"),
         },
       }
     }
@@ -94,6 +105,7 @@ const resolveSource = async (
 }
 
 const main = async (): Promise<void> => {
+  rmSync(SVG_OUT, { recursive: true, force: true })
   mkdirSync(SVG_OUT, { recursive: true })
   mkdirSync(CACHE_DIR, { recursive: true })
 

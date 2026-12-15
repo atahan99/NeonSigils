@@ -29,11 +29,12 @@ const loadProvenance = (): Map<string, Provenance> => {
 const main = async (): Promise<void> => {
   const provenance = loadProvenance()
   const entries: LogoEntry[] = []
+  const missing: string[] = []
 
   for (const source of LOGO_SOURCES) {
     const svgPath = join(SVG_DIR, `${source.id}.svg`)
     if (!existsSync(svgPath)) {
-      console.warn(`  ✗ ${source.id}: missing SVG (run fetch-icons first)`)
+      missing.push(source.id)
       continue
     }
     const svg = readFileSync(svgPath)
@@ -61,6 +62,12 @@ const main = async (): Promise<void> => {
         : undefined,
     })
     console.log(`  ✓ ${source.id.padEnd(16)} ${clean.length} rows`)
+  }
+
+  // Never write a partial dataset.
+  if (missing.length) {
+    console.error(`Missing SVGs (run fetch-icons first): ${missing.join(", ")}`)
+    process.exit(1)
   }
 
   const header = `import type { LogoEntry } from "../types/logo"
